@@ -316,334 +316,233 @@ const Navbar = ({ onSearch }) => {
 
 )}
 
-{/* ================= USER ================= */}
+        {/* ================= USER ================= */}
 
-<div
-  className="
-  flex
-  items-center
-  gap-3
-  "
->
-  {authUser ? (
-    <div
-      className="relative hidden md:block"
-      ref={dropdownRef}
-    >
-      <button
-        onClick={() => setProfileOpen(!profileOpen)}
-        className="
-        flex
-        items-center
-        gap-3
-        px-2
-        py-2
-        rounded-2xl
-        bg-[#181B22]
-        border
-        border-zinc-800
-        hover:border-zinc-700
-        hover:bg-[#1E222B]
-        transition-all
-        duration-300
-        "
-      >
-        <div
-          className="
-          h-10
-          w-10
-          rounded-xl
-          bg-amber-500
-          text-black
-          font-bold
-          flex
-          items-center
-          justify-center
-          shadow-lg
-          "
-        >
-          {authUser.username
-            ?.charAt(0)
-            .toUpperCase()}
-        </div>
-
-        <div className="text-left">
-          <p
-            className="
-            text-sm
-            font-semibold
-            text-white
-            "
+        <div className="flex items-center gap-3">
+          {/* Quick Map Link for Mobile */}
+          <button
+            onClick={() => navigate("/map")}
+            className="lg:hidden h-11 w-11 rounded-xl bg-[#181B22] border border-zinc-800 hover:bg-[#232833] hover:border-zinc-700 text-white flex items-center justify-center transition-all"
           >
-            {authUser.username}
-          </p>
+            <Map size={18} className={location.pathname === "/map" ? "text-blue-500" : "text-zinc-400"} />
+          </button>
 
-          <p
+          {authUser ? (
+            <div className="relative hidden md:block" ref={dropdownRef}>
+              <button
+                onClick={() => setProfileOpen(!profileOpen)}
+                className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center font-bold hover:scale-105 transition shadow-lg border-2 border-[#111318]"
+              >
+                {authUser?.username ? authUser.username.charAt(0).toUpperCase() : "U"}
+              </button>
+
+              <AnimatePresence>
+                {profileOpen && (
+                  <motion.div
+                    initial={{
+                      opacity: 0,
+                      y: -12,
+                      scale: 0.96,
+                    }}
+                    animate={{
+                      opacity: 1,
+                      y: 0,
+                      scale: 1,
+                    }}
+                    exit={{
+                      opacity: 0,
+                      y: -12,
+                      scale: 0.96,
+                    }}
+                    transition={{
+                      duration: 0.18,
+                    }}
+                    className="
+                    absolute
+                    right-0
+                    mt-3
+                    w-64
+                    rounded-2xl
+                    bg-[#181B22]
+                    border
+                    border-zinc-800
+                    overflow-hidden
+                    shadow-2xl
+                    "
+                  >
+                    <div
+                      className="
+                      px-5
+                      py-4
+                      border-b
+                      border-zinc-800
+                      "
+                    >
+                      <h3
+                        className="
+                        text-white
+                        font-semibold
+                        "
+                      >
+                        {authUser.username}
+                      </h3>
+
+                      <p
+                        className="
+                        text-xs
+                        text-zinc-500
+                        "
+                      >
+                        Welcome back 👋
+                      </p>
+                    </div>
+
+                    <button
+                      onClick={() => {
+                        navigate("/profile");
+                        setProfileOpen(false);
+                      }}
+                      className="
+                      w-full
+                      flex
+                      items-center
+                      gap-3
+                      px-5
+                      py-3
+                      text-zinc-300
+                      hover:bg-[#232833]
+                      transition
+                      "
+                    >
+                      <User size={18} />
+                      Profile
+                    </button>
+
+                    <button
+                      onClick={handleLogout}
+                      className="
+                      w-full
+                      flex
+                      items-center
+                      gap-3
+                      px-5
+                      py-3
+                      text-red-400
+                      hover:bg-red-500/10
+                      transition
+                      "
+                    >
+                      <LogOut size={18} />
+                      Logout
+                    </button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          ) : (
+            <button
+              onClick={() => navigate("/login")}
+              className="
+              hidden
+              md:block
+              px-5
+              py-2.5
+              rounded-xl
+              bg-amber-500
+              hover:bg-amber-400
+              text-black
+              font-semibold
+              transition-all
+              duration-300
+              shadow-lg
+              "
+            >
+              Login
+            </button>
+          )}
+
+          <button
+            onClick={() =>
+              setMobileOpen(!mobileOpen)
+            }
             className="
-            text-xs
-            text-zinc-500
-            "
-          >
-            View Profile
-          </p>
-        </div>
-
-        <ChevronDown
-          size={18}
-          className={`
-          text-zinc-400
-          transition-transform
-          duration-300
-
-          ${
-            profileOpen
-              ? "rotate-180"
-              : ""
-          }
-          `}
-        />
-      </button>
-
-      <AnimatePresence>
-        {profileOpen && (
-          <motion.div
-            initial={{
-              opacity: 0,
-              y: -12,
-              scale: 0.96,
-            }}
-            animate={{
-              opacity: 1,
-              y: 0,
-              scale: 1,
-            }}
-            exit={{
-              opacity: 0,
-              y: -12,
-              scale: 0.96,
-            }}
-            transition={{
-              duration: 0.18,
-            }}
-            className="
-            absolute
-            right-0
-            mt-3
-            w-64
-            rounded-2xl
+            lg:hidden
+            h-11
+            w-11
+            rounded-xl
             bg-[#181B22]
             border
             border-zinc-800
-            overflow-hidden
-            shadow-2xl
+            hover:bg-[#232833]
+            hover:border-zinc-700
+            text-white
+            flex
+            items-center
+            justify-center
+            transition-all
+            duration-300
             "
           >
-            <div
-              className="
-              px-5
-              py-4
-              border-b
-              border-zinc-800
-              "
-            >
-              <h3
-                className="
-                text-white
-                font-semibold
-                "
-              >
-                {authUser.username}
-              </h3>
-
-              <p
-                className="
-                text-xs
-                text-zinc-500
-                "
-              >
-                Welcome back 👋
-              </p>
-            </div>
-
-            <button
-              onClick={() => {
-                navigate("/profile");
-                setProfileOpen(false);
-              }}
-              className="
-              w-full
-              flex
-              items-center
-              gap-3
-              px-5
-              py-3
-              text-zinc-300
-              hover:bg-[#232833]
-              transition
-              "
-            >
-              <User size={18} />
-              Profile
-            </button>
-
-            <button
-              onClick={handleLogout}
-              className="
-              w-full
-              flex
-              items-center
-              gap-3
-              px-5
-              py-3
-              text-red-400
-              hover:bg-red-500/10
-              transition
-              "
-            >
-              <LogOut size={18} />
-              Logout
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  ) : (
-    <button
-      onClick={() => navigate("/login")}
-      className="
-      hidden
-      md:block
-      px-5
-      py-2.5
-      rounded-xl
-      bg-amber-500
-      hover:bg-amber-400
-      text-black
-      font-semibold
-      transition-all
-      duration-300
-      shadow-lg
-      "
-    >
-      Login
-    </button>
-  )}
-
-  <button
-    onClick={() =>
-      setMobileOpen(!mobileOpen)
-    }
-    className="
-    lg:hidden
-    h-11
-    w-11
-    rounded-xl
-    bg-[#181B22]
-    border
-    border-zinc-800
-    hover:bg-[#232833]
-    hover:border-zinc-700
-    text-white
-    flex
-    items-center
-    justify-center
-    transition-all
-    duration-300
-    "
-  >
-    {mobileOpen ? <X /> : <Menu />}
-  </button>
-</div>
+            {mobileOpen ? <X /> : <Menu />}
+          </button>
+        </div>
 
       {/* ================= MOBILE MENU ================= */}
 
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
-            initial={{
-              opacity: 0,
-              y: -15,
-              scale: 0.98,
-            }}
-            animate={{
-              opacity: 1,
-              y: 0,
-              scale: 1,
-            }}
-            exit={{
-              opacity: 0,
-              y: -15,
-              scale: 0.98,
-            }}
-            transition={{
-              duration: 0.25,
-            }}
+            initial={{ opacity: 0, y: -15, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -15, scale: 0.98 }}
+            transition={{ duration: 0.25 }}
             className="
             lg:hidden
-            mt-4
+            absolute
+            top-20
+            left-0
+            right-0
+            mx-auto
+            w-[95%]
             rounded-3xl
             bg-[#111318]
             border
             border-zinc-800
             shadow-[0_20px_60px_rgba(0,0,0,0.45)]
             overflow-hidden
+            z-50
             "
           >
             {/* Search */}
-
             {isExplore && (
               <div className="p-5 border-b border-zinc-800">
                 <div className="relative">
-                  <Search
-                    size={17}
-                    className="
-                    absolute
-                    left-4
-                    top-1/2
-                    -translate-y-1/2
-                    text-zinc-500
-                    "
-                  />
-
+                  <Search size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500" />
                   <input
+                    type="text"
                     value={query}
-                    onChange={handleSearch}
-                    placeholder="Search..."
-                    className="
-                    w-full
-                    h-11
-                    rounded-xl
-                    bg-[#181B22]
-                    border
-                    border-zinc-800
-                    pl-11
-                    pr-4
-                    text-sm
-                    text-white
-                    placeholder:text-zinc-500
-                    outline-none
-                    focus:border-amber-500
-                    transition
-                    "
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder="Search amazing places..."
+                    className="w-full pl-11 pr-4 py-3 bg-[#1C2028] border border-zinc-800 rounded-xl text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-600 transition"
                   />
                 </div>
               </div>
             )}
 
             {/* Navigation */}
-
             <div className="p-3">
               {links.map((item) => {
                 const Icon = item.icon;
-
-                const active =
-                  location.pathname === item.path;
-
+                const active = location.pathname === item.path;
                 return (
-                  <Link
+                  <button
                     key={item.path}
-                    to={item.path}
+                    onClick={() => {
+                      navigate(item.path);
+                      setMobileOpen(false);
+                    }}
                     className={`
+                    w-full
                     flex
                     items-center
                     gap-4
@@ -662,85 +561,45 @@ const Navbar = ({ onSearch }) => {
                     `}
                   >
                     <Icon size={19} />
-
-                    <span className="font-medium">
-                      {item.title}
-                    </span>
-                  </Link>
+                    <span className="font-medium">{item.title}</span>
+                  </button>
                 );
               })}
             </div>
 
             {/* User */}
-
             {authUser && (
               <>
                 <div className="border-t border-zinc-800" />
-
                 <div className="p-4 space-y-2">
                   <button
                     onClick={() => {
                       navigate("/profile");
                       setMobileOpen(false);
                     }}
-                    className="
-                    w-full
-                    flex
-                    items-center
-                    gap-3
-                    px-4
-                    py-3
-                    rounded-2xl
-                    text-zinc-300
-                    hover:bg-[#1C2028]
-                    transition
-                    "
+                    className="w-full flex items-center gap-3 px-5 py-3 text-zinc-300 hover:bg-[#232833] rounded-xl transition"
                   >
-                    <User size={18} />
-
-                    Profile
+                    <User size={18} /> Profile
                   </button>
-
                   <button
-                    onClick={handleLogout}
-                    className="
-                    w-full
-                    flex
-                    items-center
-                    gap-3
-                    px-4
-                    py-3
-                    rounded-2xl
-                    text-red-400
-                    hover:bg-red-500/10
-                    transition
-                    "
+                    onClick={() => {
+                      handleLogout();
+                      setMobileOpen(false);
+                    }}
+                    className="w-full flex items-center gap-3 px-5 py-3 text-red-400 hover:bg-red-500/10 rounded-xl transition"
                   >
-                    <LogOut size={18} />
-
-                    Logout
+                    <LogOut size={18} /> Logout
                   </button>
                 </div>
               </>
             )}
 
             {/* Footer */}
-
-            <div
-              className="
-              border-t
-              border-zinc-800
-              px-6
-              py-4
-              text-center
-              "
-            >
+            <div className="border-t border-zinc-800 px-6 py-4 text-center">
               <p className="text-xs text-zinc-500">
                 WayPoint © 2026
-              </p>
-
-              <p className="text-[11px] text-zinc-600 mt-1">
-                Discover • Share • Explore
+                <br />
+                <span className="text-[10px] opacity-60">Discover • Share • Explore</span>
               </p>
             </div>
           </motion.div>
