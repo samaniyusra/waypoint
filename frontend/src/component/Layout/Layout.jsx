@@ -1,4 +1,4 @@
-import React, { useMemo, useState, lazy, Suspense, useCallback } from "react";
+import React, { useMemo, useState, useCallback, Suspense } from "react";
 
 import LeftPanel from "../LeftPanel/LeftPanel";
 import StreetImages from "../RightPanel/StreetImages";

@@ -1,84 +1,104 @@
-import UserPost from "../models/UserPost.js"
-import cloudinary from  "../lib/config.js"
+import UserPost from "../models/UserPost.js";
+import cloudinary from "../lib/config.js";
 
+// Get all explore posts
 export const getAllPosts = async (req, res) => {
   try {
-    const posts = await Post.find().populate("user", "name email");
+    const posts = await UserPost.find()
+      .populate("user", "name email")
+      .sort({ createdAt: -1 });
     res.status(200).json(posts);
   } catch (error) {
+    console.error("Error fetching explore posts:", error);
     res.status(500).json({ message: "Failed to fetch posts" });
   }
 };
 
-// Get single post
+// Get single post by ID
 export const getPostById = async (req, res) => {
   try {
-    const post = await Post.findById(req.params.id);
+    const post = await UserPost.findById(req.params.id).populate("user", "name email");
     if (!post) return res.status(404).json({ message: "Post not found" });
-    res.json(post);
+    res.status(200).json(post);
   } catch (error) {
+    console.error("Error fetching post by ID:", error);
     res.status(500).json({ message: "Error fetching post" });
   }
 };
 
+// Update post
 export const updatePost = async (req, res) => {
   try {
-    const { title, description, image } = req.body; // image as base64 or URL
-    const post = await Post.findById(req.params.id);
+    const { title, description, image } = req.body;
+    const post = await UserPost.findById(req.params.id);
 
     if (!post) return res.status(404).json({ message: "Post not found" });
-    if (post.user.toString() !== req.user._id.toString())
+    if (post.user.toString() !== req.user._id.toString()) {
       return res.status(403).json({ message: "Not authorized" });
+    }
 
-   
     if (image) {
-      // Delete old image from Cloudinary
-      if (post.images) {
-        // Extract public_id from URL
-        const publicId = post.images.split("/").pop().split(".")[0]; // assumes folder/posts/filename.jpg
-        await cloudinary.uploader.destroy(`posts/${publicId}`);
+      // Clean up previous images from Cloudinary if present
+      if (Array.isArray(post.images) && post.images.length > 0) {
+        for (const imgUrl of post.images) {
+          if (typeof imgUrl === "string") {
+            const publicId = imgUrl.split("/").pop().split(".")[0];
+            try {
+              await cloudinary.uploader.destroy(`posts/${publicId}`);
+            } catch (destroyErr) {
+              console.error("Cloudinary destroy error:", destroyErr);
+            }
+          }
+        }
       }
 
-      // Upload new image to Cloudinary
+      // Upload replacement image
       const uploadRes = await cloudinary.uploader.upload(image, {
         folder: "posts",
       });
-      post.images = uploadRes.secure_url;
+      post.images = [uploadRes.secure_url];
     }
 
     // Update title and description
-    post.title = title || post.title;
-    post.description = description || post.description;
+    if (title) post.title = title;
+    if (description) post.description = description;
 
     const updatedPost = await post.save();
-
-    res.json({ message: "Post updated successfully", updatedPost });
+    res.status(200).json({ message: "Post updated successfully", updatedPost });
   } catch (error) {
-    console.error(error);
+    console.error("Error updating post:", error);
     res.status(500).json({ message: "Error updating post" });
   }
 };
 
 // Delete post
-export const 
-
-
-
-
-deletePost = async (req, res) => {
+export const deletePost = async (req, res) => {
   try {
-    const post = await Post.findById(req.params.id);
+    const post = await UserPost.findById(req.params.id);
 
     if (!post) return res.status(404).json({ message: "Post not found" });
-    if (post.user.toString() !== req.user.id)
+    if (post.user.toString() !== req.user._id.toString()) {
       return res.status(403).json({ message: "Not authorized" });
+    }
 
-    // if (fs.existsSync(post.image)) fs.unlinkSync(post.image);
-    //pending
+    // Clean up images from Cloudinary
+    if (Array.isArray(post.images) && post.images.length > 0) {
+      for (const imgUrl of post.images) {
+        if (typeof imgUrl === "string") {
+          const publicId = imgUrl.split("/").pop().split(".")[0];
+          try {
+            await cloudinary.uploader.destroy(`posts/${publicId}`);
+          } catch (destroyErr) {
+            console.error("Cloudinary cleanup error:", destroyErr);
+          }
+        }
+      }
+    }
+
     await post.deleteOne();
-    res.json({ message: "Post deleted successfully" });
+    res.status(200).json({ message: "Post deleted successfully" });
   } catch (error) {
-    console.error(error);
+    console.error("Error deleting post:", error);
     res.status(500).json({ message: "Error deleting post" });
   }
 };

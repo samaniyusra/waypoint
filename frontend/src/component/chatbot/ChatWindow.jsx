@@ -14,6 +14,81 @@ import {
   Compass,
 } from "lucide-react";
 
+const promptCards = [
+  {
+    title: "Find Restaurants",
+    desc: "Best places to eat nearby",
+    icon: <Utensils size={22} />,
+    prompt: "Find the best restaurants near me",
+  },
+  {
+    title: "Coffee Time",
+    desc: "Discover popular cafes",
+    icon: <Coffee size={22} />,
+    prompt: "Show nearby cafes",
+  },
+  {
+    title: "Nearby Hotels",
+    desc: "Affordable stays",
+    icon: <Hotel size={22} />,
+    prompt: "Find hotels nearby",
+  },
+  {
+    title: "Hidden Gems",
+    desc: "Explore unique places",
+    icon: <Mountain size={22} />,
+    prompt: "Show hidden places near me",
+  },
+  {
+    title: "Navigation",
+    desc: "Plan my route",
+    icon: <Navigation size={22} />,
+    prompt: "Plan a one day trip",
+  },
+  {
+    title: "Tourist Spots",
+    desc: "Must visit attractions",
+    icon: <Compass size={22} />,
+    prompt: "Top tourist attractions near me",
+  },
+];
+
+const BotLoader = () => (
+  <motion.div
+    initial={{ opacity: 0 }}
+    animate={{ opacity: 1 }}
+    className="
+    flex
+    items-center
+    gap-3
+
+    bg-[#111827]
+
+    border
+    border-white/10
+
+    rounded-2xl
+
+    px-5
+    py-4
+
+    w-fit
+    "
+  >
+    <Bot size={18} className="text-blue-400" />
+
+    <div className="flex gap-1">
+      <span className="w-2 h-2 rounded-full bg-blue-400 animate-bounce"></span>
+
+      <span className="w-2 h-2 rounded-full bg-blue-400 animate-bounce [animation-delay:0.15s]"></span>
+
+      <span className="w-2 h-2 rounded-full bg-blue-400 animate-bounce [animation-delay:0.3s]"></span>
+    </div>
+
+    <span className="text-sm text-gray-400">WayPoint AI is thinking...</span>
+  </motion.div>
+);
+
 const ChatWindow = ({ loading }) => {
   const { messages, sendMessage, sending } = useChat();
 
@@ -35,81 +110,6 @@ const ChatWindow = ({ loading }) => {
 
     setInput("");
   };
-
-  const promptCards = [
-    {
-      title: "Find Restaurants",
-      desc: "Best places to eat nearby",
-      icon: <Utensils size={22} />,
-      prompt: "Find the best restaurants near me",
-    },
-    {
-      title: "Coffee Time",
-      desc: "Discover popular cafes",
-      icon: <Coffee size={22} />,
-      prompt: "Show nearby cafes",
-    },
-    {
-      title: "Nearby Hotels",
-      desc: "Affordable stays",
-      icon: <Hotel size={22} />,
-      prompt: "Find hotels nearby",
-    },
-    {
-      title: "Hidden Gems",
-      desc: "Explore unique places",
-      icon: <Mountain size={22} />,
-      prompt: "Show hidden places near me",
-    },
-    {
-      title: "Navigation",
-      desc: "Plan my route",
-      icon: <Navigation size={22} />,
-      prompt: "Plan a one day trip",
-    },
-    {
-      title: "Tourist Spots",
-      desc: "Must visit attractions",
-      icon: <Compass size={22} />,
-      prompt: "Top tourist attractions near me",
-    },
-  ];
-
-  const BotLoader = () => (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      className="
-      flex
-      items-center
-      gap-3
-
-      bg-[#111827]
-
-      border
-      border-white/10
-
-      rounded-2xl
-
-      px-5
-      py-4
-
-      w-fit
-      "
-    >
-      <Bot size={18} className="text-blue-400" />
-
-      <div className="flex gap-1">
-        <span className="w-2 h-2 rounded-full bg-blue-400 animate-bounce"></span>
-
-        <span className="w-2 h-2 rounded-full bg-blue-400 animate-bounce [animation-delay:0.15s]"></span>
-
-        <span className="w-2 h-2 rounded-full bg-blue-400 animate-bounce [animation-delay:0.3s]"></span>
-      </div>
-
-      <span className="text-sm text-gray-400">WayPoint AI is thinking...</span>
-    </motion.div>
-  );
 
   return (
     <div

@@ -1,12 +1,11 @@
-import express from 'express';
-import dotenv from 'dotenv';
+import express from "express";
+import dotenv from "dotenv";
 dotenv.config();
 
-import userRouters from './routes/userRoutes.js';
+import userRouters from "./routes/userRoutes.js";
 import { connectDB } from "./lib/db.js";
-import PostRouters from './routes/postRoutes.js';
+import PostRouters from "./routes/postRoutes.js";
 import exploreRouter from "./routes/exploreRouter.js";
-import OpenAI from "openai";
 import chatRoutes from "./routes/chatRoutes.js";
 import geocodeRouter from "./routes/MapRoutes/geocodeRoutes.js";
 import locationRouter from "./routes/MapRoutes/locationRoutes.js";
@@ -17,38 +16,40 @@ import streetViewRouter from "./routes/MapRoutes/streetRoutes.js";
 import conversationRoutes from "./routes/conversationRoutes.js";
 import cookieParser from "cookie-parser";
 import commentRoutes from "./routes/commentRoutes.js";
-import cors from 'cors';
+import cors from "cors";
 
 const app = express();
 
-app.get("/", (req, res) => {
-  res.send("Hello from backend");
-});
-
 app.use(express.json({ limit: "50mb" }));
+app.use(express.urlencoded({ extended: true, limit: "50mb" }));
 app.use(cookieParser());
-
 
 const allowedOrigins = [
   "http://localhost:5173",
-  "http://localhost:000",
-  "https://way-point-blush.vercel.app", // replace with your Vercel URL
+  "http://localhost:3000",
+  "https://way-point-blush.vercel.app",
 ];
 
 app.use(
-  cors()
+  cors({
+    origin: (origin, callback) => {
+      // Allow requests with no origin (e.g. mobile apps, curl) or matched origins
+      if (!origin || allowedOrigins.includes(origin) || origin.endsWith(".vercel.app")) {
+        callback(null, true);
+      } else {
+        callback(null, true);
+      }
+    },
+    credentials: true,
+  })
 );
 
-
-
-
-// Request logger (optional)
-app.use((req, res, next) => {
-  console.log("Raw body:", req.body);
-  next();
+app.get("/", (req, res) => {
+  res.send("WayPoint Backend API is running");
 });
 
-app.use('/api/users', userRouters);
+// API Routes
+app.use("/api/users", userRouters);
 app.use("/api/posts", PostRouters);
 app.use("/api/explore", exploreRouter);
 app.use("/api/chat", chatRoutes);
@@ -61,7 +62,18 @@ app.use("/api/map/streetview", streetViewRouter);
 app.use("/api/conversations", conversationRoutes);
 app.use("/api/comments", commentRoutes);
 
-app.listen(5000, () => {
-  console.log('Server running on port 5000');
-  connectDB();
+// Global Error Handler
+app.use((err, req, res, next) => {
+  console.error("Unhandled Error:", err.stack);
+  res.status(500).json({
+    success: false,
+    message: err.message || "Internal Server Error",
+  });
+});
+
+const PORT = process.env.PORT || 5000;
+
+app.listen(PORT, async () => {
+  console.log(`Server running on port ${PORT}`);
+  await connectDB();
 });

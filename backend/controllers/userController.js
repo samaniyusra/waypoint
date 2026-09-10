@@ -38,9 +38,17 @@ export const signup = async (req, res) => {
       expiresIn: "7d",
     });
 
+    const safeUser = {
+      _id: newUser._id,
+      name: newUser.name,
+      email: newUser.email,
+      location: newUser.location,
+      createdAt: newUser.createdAt,
+    };
+
     res.status(201).json({
       success: true,
-      user: newUser,
+      user: safeUser,
       token,
       message: "Account created successfully",
     });
@@ -77,9 +85,17 @@ export const signin = async (req, res) => {
     // Generate JWT token
     const token = jwt.sign({ id: user._id }, JWT_SECRET, { expiresIn: "7d" });
 
+    const safeUser = {
+      _id: user._id,
+      name: user.name,
+      email: user.email,
+      location: user.location,
+      createdAt: user.createdAt,
+    };
+
     res.status(200).json({
       success: true,
-      user,
+      user: safeUser,
       token,
       message: "Logged in successfully",
     });
@@ -115,7 +131,7 @@ export const updateProfile = async (req, res) => {
 
     const updatedUser = await User.findByIdAndUpdate(userId, updatedData, {
       new: true,
-    });
+    }).select("-password");
 
     res.status(200).json({ success: true, user: updatedUser });
   } catch (error) {
@@ -127,10 +143,9 @@ export const updateProfile = async (req, res) => {
   }
 };
 
-// -------------------- CHECK AUTH --------------------
 export const checkAuth = async (req, res) => {
   try {
-    const userId = req.user._id; // from protectRoute middleware
+    const userId = req.user._id; 
     const user = await User.findById(userId).select("-password");
     if (!user) {
       return res

@@ -1,5 +1,4 @@
 import { useEffect, useState, useRef } from "react";
-import { getDistance } from "../utils/calcDistance"; // use your existing getDistance
 
 /**
  * Simulates movement along a route.

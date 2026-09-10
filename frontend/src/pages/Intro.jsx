@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState } from "react";
 import Background from "../component/IntroComponent/Background";
 import Footer from "../component/IntroComponent/Footer";
 import Navbar from "../component/Navbar/Navbar.jsx";
